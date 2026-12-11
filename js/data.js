@@ -116,6 +116,7 @@ window.FIMO = {
      Calendario de GRX League · 3ª División (1ª vuelta), sacado de Copa Fácil.
      Resultados y goleadores comprobados partido a partido contra la clasificación.
      fecha: "2026-12-20T18:00" cuando se sepa. nota: texto aclaratorio opcional.
+     audio: crónica narrada de Fimo Radio (mp3 en assets/audio). Se generan con cronicas/ (Kokoro, voz em_alex).
      golesFimo / golesRival: número o null (null = resultado por confirmar)
      goleadores: ids de jugadores, uno por gol (se repite si marcó varios)
      alineacion: ids de jugadores titulares (opcional) */
@@ -126,7 +127,7 @@ window.FIMO = {
     { id: "j4-pena-alhambra", jornada: 4, fecha: "", rival: "Peña Alhambra", local: false, golesFimo: 2, golesRival: 2, goleadores: ["jose","pablo"], alineacion: [], cronica: "", nota: "Copa Fácil da 1 punto extra a Peña Alhambra en este partido." },
     { id: "j5-cabalas", jornada: 5, fecha: "", rival: "Cábalas FC", local: true, golesFimo: 3, golesRival: 0, goleadores: [], alineacion: [], cronica: "", nota: "Los 3 goles constan como goles en propia puerta de Cábalas FC." },
     { id: "j6-cisneros", jornada: 6, fecha: "", rival: "Atlético Cisneros", local: true, golesFimo: 9, golesRival: 1, goleadores: ["lucho","lucho","lucho","lucho","lucho","brayan","brayan","lino","pedro"], alineacion: [], cronica: "" },
-    { id: "j7-tronchamulas", jornada: 7, fecha: "", rival: "Tronchamulas", local: false, golesFimo: 16, golesRival: 0, goleadores: ["lucho","lucho","lucho","lucho","pablo","pablo","pablo","pablo","paco","paco","paco","alex","brayan","jose","lino","sergio"], alineacion: [], cronica: "" },
+    { id: "j7-tronchamulas", jornada: 7, fecha: "", rival: "Tronchamulas", local: false, golesFimo: 16, golesRival: 0, goleadores: ["lucho","lucho","lucho","lucho","pablo","pablo","pablo","pablo","paco","paco","paco","alex","brayan","jose","lino","sergio"], alineacion: [], audio: "assets/audio/cronica-j7-tronchamulas.mp3", cronica: "Visitábamos el campo de Tronchamulas y lo que pasó allí se va a contar durante mucho tiempo: 0–16. Lucio Bárbaro y Pablo Hernández, cuatro goles cada uno; Bongonda, un triplete de los que se recuerdan. También vieron puerta Alex, Brayan, José, Linofer y Sergy: ¡ocho goleadores distintos en un solo partido! Mérito para Tronchamulas, que no dejó de pelear hasta el pitido final. El Atlético Fimosis sigue invicto." },
     { id: "j8-tuercebotas", jornada: 8, fecha: "", rival: "Tuercebotas FC", local: true, golesFimo: 12, golesRival: 4, goleadores: ["lino","lino","lino","brayan","brayan","paco","paco","jose","jose","fabregas","fabregas","pedro"], alineacion: [], cronica: "" },
     { id: "j9-fernando", jornada: 9, fecha: "", rival: "Fernando FC", local: false, golesFimo: null, golesRival: null, goleadores: [], alineacion: [], cronica: "" }
   ],

@@ -121,7 +121,7 @@
     return `<a class="mcard" href="#/partido/${p.id}">
       <div class="mcard__meta">
         <span>${p.jornada ? `Jornada ${p.jornada}` : esc(C.liga)}</span>
-        ${r ? `<span class="res res--${r}">${r}</span>` : `<span class="pending">Pendiente</span>`}
+        <span class="mcard__right">${p.audio ? `<span class="mcard__radio" title="Crónica narrada en Fimo Radio">🎙 Crónica</span>` : ""}${r ? `<span class="res res--${r}">${r}</span>` : `<span class="pending">Pendiente</span>`}</span>
       </div>
       <div class="mcard__teams">${p.local ? fimo + score + riv : riv + score + fimo}</div>
       <div class="mcard__scorers">${scorers(p)}</div>
@@ -485,6 +485,22 @@
     </section>`;
   }
 
+  function radioPlayer(src, titulo) {
+    const bars = Array.from({ length: 44 }, (_, i) => {
+      const h = 28 + Math.round(Math.abs(Math.sin(i * 1.7) * 52 + Math.sin(i * .45) * 20));
+      return `<i style="height:${Math.min(100, h)}%"></i>`;
+    }).join("");
+    return `<div class="radio" data-radio>
+      <button class="radio__play" type="button" aria-label="Escuchar la crónica"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <div class="radio__body">
+        <span class="radio__brand"><span class="live-dot"></span>Fimo Radio · ${esc(titulo)}</span>
+        <div class="radio__bars" role="slider" tabindex="0" aria-label="Posición de la crónica" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">${bars}</div>
+        <div class="radio__time"><span data-cur>0:00</span><span data-dur>—</span></div>
+      </div>
+      <audio src="${src}" preload="metadata"></audio>
+    </div>`;
+  }
+
   function viewMatch(id) {
     const p = match(id);
     if (!p) return viewNotFound();
@@ -526,6 +542,7 @@
       </div>
       <div>
         <h2 class="group-title">Crónica</h2>
+        ${p.audio ? radioPlayer(p.audio, `Jornada ${p.jornada || ""}`) : ""}
         <p class="lead">${p.cronica ? esc(p.cronica) : !hasScore(p) ? `Jornada ${p.jornada || ""} contra ${esc(p.rival)}, ${p.local ? "en casa" : "fuera de casa"}. Pendiente de jugar.` : `${resultOf(p) === "V" ? "Victoria" : resultOf(p) === "E" ? "Empate" : "Derrota"} ${p.local ? "en casa" : "fuera de casa"} contra ${esc(p.rival)}: ${p.golesFimo}–${p.golesRival}.`}</p>
         ${p.nota ? `<p class="note">${esc(p.nota)}</p>` : ""}
       </div>
@@ -1024,6 +1041,39 @@
       setTimeout(() => { if (modal.hidden && join.hidden) openJoin(); }, (S.retrasoSegundos ?? 3) * 1000);
     }
   }
+
+  /* ---------- Fimo Radio ---------- */
+  const mmss = t => isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "—";
+  function radioSync(r) {
+    const a = r.querySelector("audio"), pct = a.duration ? a.currentTime / a.duration * 100 : 0;
+    r.style.setProperty("--p", pct + "%");
+    r.querySelector("[data-cur]").textContent = mmss(a.currentTime);
+    r.querySelector("[data-dur]").textContent = mmss(a.duration);
+    r.querySelector(".radio__bars").setAttribute("aria-valuenow", Math.round(pct));
+    const bars = r.querySelectorAll(".radio__bars i"), on = Math.round(pct / 100 * bars.length);
+    bars.forEach((b, i) => b.classList.toggle("on", i < on));
+    r.classList.toggle("is-playing", !a.paused);
+  }
+  main.addEventListener("click", e => {
+    const r = e.target.closest("[data-radio]");
+    if (!r) return;
+    const a = r.querySelector("audio");
+    if (!r.dataset.bound) {
+      r.dataset.bound = 1;
+      ["timeupdate", "loadedmetadata", "play", "pause", "ended"].forEach(ev => a.addEventListener(ev, () => radioSync(r)));
+    }
+    if (e.target.closest(".radio__play")) { a.paused ? a.play() : a.pause(); return; }
+    const bars = e.target.closest(".radio__bars");
+    if (bars && a.duration) { const b = bars.getBoundingClientRect(); a.currentTime = (e.clientX - b.left) / b.width * a.duration; if (a.paused) a.play(); }
+  });
+  main.addEventListener("keydown", e => {
+    const bars = e.target.closest && e.target.closest(".radio__bars");
+    if (!bars) return;
+    const a = bars.closest("[data-radio]").querySelector("audio");
+    if (e.key === "ArrowRight") { a.currentTime = Math.min(a.duration || 0, a.currentTime + 5); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { a.currentTime = Math.max(0, a.currentTime - 5); e.preventDefault(); }
+    if (e.key === " " || e.key === "Enter") { a.paused ? a.play() : a.pause(); e.preventDefault(); }
+  });
 
   window.addEventListener("hashchange", route);
   route();
