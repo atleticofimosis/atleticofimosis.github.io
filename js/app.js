@@ -268,7 +268,7 @@
         <div class="hero__copy">
           <span class="kicker">Est. ${C.fundado} · ${esc(C.ciudad)} · ${esc(C.liga)}${C.division ? " · " + esc(C.division) : ""}</span>
           <h1>Atlético<br><span>Fimosis</span></h1>
-          <p>${esc(C.lema)}</p>
+          ${C.lema ? `<p>${esc(C.lema)}</p>` : ""}
           <div class="hero__cta">
             <a class="btn" href="#/tv">Ver Fimo TV</a>
             <a class="btn btn--ghost" href="#/plantilla">Conoce la plantilla</a>

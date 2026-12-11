@@ -23,7 +23,7 @@ window.FIMO = {
       { nombre: "Taberna de Nico", logo: "", web: "https://www.instagram.com/latabernadelnico/" }
     ],
     marcaEquipacion: "Z",
-    lema: "Calidad, cachondeo y croquetas.",
+    lema: "",                  // frase bajo el nombre en la portada (vacío = no sale)
     redes: {
       instagram: "https://www.instagram.com/atleticofimosiscf/",
       tiktok: "",
