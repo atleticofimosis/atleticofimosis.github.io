@@ -17,7 +17,7 @@
   document.documentElement.classList.toggle("navidad", ES_NAVIDAD);
 
   // Duraciones de los clips (segundos)
-  const DUR = { clip01:17, clip02:11, clip03:26, clip04:10, clip05:21, clip06:11, clip07:9, clip08:29, clip09:16, clip10:15, clip11:17, clip12:12, clip13:8, clip14:9, clip15:9, clip16:13, clip17:27, clip18:13, clip19:30, clip20:14 };
+  const DUR = { clip01:17, clip02:11, clip03:26, clip04:10, clip05:21, clip06:11, clip07:9, clip08:29, clip09:16, clip10:15, clip11:17, clip12:12, clip13:8, clip14:9, clip15:9, clip16:13, clip17:27, clip18:13, clip19:30, clip20:14, clip21:15 };
 
   const TIPOS = {
     gol:      { label: "Gol",      plural: "Goles" },

@@ -169,6 +169,7 @@ window.FIMO = {
     { id: "clip17", titulo: "Recuperación y tiro",    tipo: "jugada",   jugadores: [],           partido: null },
     { id: "clip18", titulo: "Salida de balón de cara", tipo: "jugada",  jugadores: [],           partido: null },
     { id: "clip19", titulo: "Salida fallida y parada de Pedro", tipo: "parada", jugadores: ["pedro"], partido: null },
-    { id: "clip20", titulo: "Salida fallida",         tipo: "desastre", jugadores: [],           partido: null }
+    { id: "clip20", titulo: "Salida fallida",         tipo: "desastre", jugadores: [],           partido: null },
+    { id: "clip21", titulo: "Jugada de José Cano",    tipo: "jugada",   jugadores: ["jose"],     partido: null }
   ]
 };
