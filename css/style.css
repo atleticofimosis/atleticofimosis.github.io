@@ -700,3 +700,8 @@ a.sponsor:hover .sponsor__ig { color: var(--lime); }
 .foot__ig { display: inline-flex; align-items: center; gap: 6px; }
 .foot__ig svg, .btn--ig svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
 .btn--ig { gap: 8px; }
+
+/* créditos */
+.foot__bottom { width: min(100% - 40px, var(--wrap)); margin-inline: auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0 22px; border-top: 1px solid var(--line); font: 600 12px/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+.foot__credit { margin-left: auto; text-align: right; }
+.foot__credit b { color: var(--txt); font-weight: 700; letter-spacing: .06em; text-transform: none; font-size: 13px; }
