@@ -705,3 +705,13 @@ a.sponsor:hover .sponsor__ig { color: var(--lime); }
 .foot__bottom { width: min(100% - 40px, var(--wrap)); margin-inline: auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0 22px; border-top: 1px solid var(--line); font: 600 12px/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
 .foot__credit { margin-left: auto; text-align: right; }
 .foot__credit b { color: var(--txt); font-weight: 700; letter-spacing: .06em; text-transform: none; font-size: 13px; }
+
+/* ---------- tienda oficial (Zentral Sports incrustada) ---------- */
+.zentral { border-radius: var(--r-lg); overflow: hidden; border: 1px solid rgba(166,255,58,.3); background: var(--card); box-shadow: 0 30px 70px rgba(0,0,0,.45); }
+.zentral__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 0% 50%, rgba(166,255,58,.14), transparent 60%), var(--bg-2); }
+.zentral__title { display: flex; align-items: center; gap: 10px; font: 700 13px/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--lime); }
+.zentral__frame { display: block; width: 100%; height: min(88vh, 980px); min-height: 640px; border: 0; background: #0b0b0b; }
+.zentral__note { margin: 0; padding: 12px 16px; font-size: 13px; color: var(--mute); border-top: 1px solid var(--line); }
+.zentral__note a { color: var(--lime); }
+.shop__goto { justify-content: center; width: 100%; margin-top: 6px; }
+@media (max-width: 760px) { .zentral__frame { height: 78vh; min-height: 520px; } .zentral__bar .btn { width: 100%; justify-content: center; } }

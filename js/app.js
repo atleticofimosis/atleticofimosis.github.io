@@ -684,12 +684,34 @@
     if (TI.activo === false) return viewNotFound();
     const p = shopProd();
     const canOrder = !!(TI.whatsapp || TI.email);
+    const Z = TI.zentral;
+    const tiendaOficial = Z ? `
+    <section class="wrap sec sec--tight" id="tienda-oficial">
+      <div class="zentral">
+        <div class="zentral__bar">
+          <span class="zentral__title"><span class="live-dot"></span>Tienda oficial · Zentral Sports</span>
+          <a class="btn btn--sm" href="${esc(Z)}" target="_blank" rel="noopener">Abrir en pantalla completa ↗</a>
+        </div>
+        <iframe class="zentral__frame" src="${esc(Z)}" title="Tienda oficial del Atlético Fimosis en Zentral Sports" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="payment"></iframe>
+        <p class="zentral__note">¿No carga o no te deja pagar desde aquí? Algunos móviles lo bloquean dentro de otra web: <a href="${esc(Z)}" target="_blank" rel="noopener">abre la tienda en una pestaña nueva</a>.</p>
+      </div>
+    </section>` : "";
+    // Con la tienda oficial de Zentral solo se muestra esa (sin el probador propio)
+    if (Z) return `
+    <section class="page-head wrap">
+      <span class="kicker">Tienda oficial</span>
+      <h1>Tienda</h1>
+      <p>Equipación oficial con escudo, sponsors, nombre y dorsal incluidos. Elige, personaliza y pide aquí mismo.</p>
+    </section>
+    ${tiendaOficial}`;
     return `
     <section class="page-head wrap">
       <span class="kicker">Tienda oficial</span>
       <h1>Tienda</h1>
-      <p>Tu camiseta del Fimosis con tu nombre y tu número. Escríbelos y mira cómo queda.</p>
+      <p>${Z ? "Equipación oficial con escudo, sponsors, nombre y dorsal incluidos. Elige, personaliza y pide aquí mismo." : "Tu camiseta del Fimosis con tu nombre y tu número. Escríbelos y mira cómo queda."}</p>
     </section>
+    ${tiendaOficial}
+    ${Z ? `<section class="wrap sec"><div class="sec-head"><div><span class="kicker">Antes de pedir</span><h2>Prueba tu nombre y dorsal</h2></div></div></section>` : ""}
     <section class="wrap sec sec--tight shop">
       <div class="shop__stage">
         <div class="shop__tabs" role="tablist" aria-label="Vista de la camiseta">
@@ -724,7 +746,7 @@
         </div>
         <p class="shop__hint">Hasta ${TI.maxLetras || 12} letras y números del 0 al 99. Déjalo vacío si la quieres sin personalizar.</p>
 
-        <fieldset>
+        ${Z ? `<a class="btn shop__goto" href="#tienda-oficial" data-goto-tienda>¿Te gusta? Pídela en la tienda oficial ↑</a>` : `<fieldset>
           <legend class="shop__label">Talla</legend>
           ${Object.entries(TI.tallas || {}).map(([g, list]) => `
             <div class="sizes"><span class="sizes__group">${esc(g)}</span>
@@ -737,7 +759,7 @@
           <button class="btn shop__order" type="submit" ${canOrder ? "" : "disabled"}>${canOrder ? (TI.whatsapp ? "Pedir por WhatsApp" : "Pedir por email") : "Pedidos muy pronto"}</button>
         </div>
         <p class="join__err" id="shop-err" role="alert"></p>
-        ${canOrder ? "" : `<p class="note">Estamos cerrando precios y forma de pedido. De momento puedes diseñar la tuya y hacer captura.</p>`}
+        ${canOrder ? "" : `<p class="note">Estamos cerrando precios y forma de pedido. De momento puedes diseñar la tuya y hacer captura.</p>`}`}
       </form>
     </section>`;
   }
@@ -777,6 +799,7 @@
   main.addEventListener("submit", e => {
     if (e.target.id !== "shop-form") return;
     e.preventDefault();
+    if (TI.zentral) return;
     const err = $("#shop-err");
     if (!shop.talla) { err.textContent = "Elige una talla."; return; }
     err.textContent = "";
@@ -903,6 +926,7 @@
       openClip(card.dataset.clip, list);
       return;
     }
+    if (e.target.closest("[data-goto-tienda]")) { e.preventDefault(); const t = $("#tienda-oficial"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     const sd = e.target.closest("[data-side]");
     if (sd) { shop.side = sd.dataset.side; render(true); return; }
     const tl = e.target.closest("[data-talla]");
@@ -996,7 +1020,8 @@
       if (!f.acepto.checked) { err.textContent = "Tienes que aceptar para hacerte socio."; f.acepto.focus(); return; }
 
       btn.disabled = true; btn.textContent = "Enviando…";
-      const record = { ...data, fecha: new Date().toISOString(), origen: location.href };
+      const favJ = data.favorito && player(data.favorito);
+      const record = { ...data, favoritoNombre: favJ ? shortName(favJ) : "", favoritoDorsal: favJ && favJ.dorsal != null ? String(favJ.dorsal) : "", fecha: new Date().toISOString(), origen: location.href.split("#")[0] };
       try {
         if (S.endpoint) {
           await fetch(S.endpoint, { method: "POST", mode: "no-cors", body: new URLSearchParams(record) });

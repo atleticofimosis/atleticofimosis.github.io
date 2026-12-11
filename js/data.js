@@ -51,8 +51,8 @@ window.FIMO = {
      contacto: email para darse de baja (sale en el texto legal). */
   socios: {
     activo: true,
-    endpoint: "",
-    contacto: "",
+    endpoint: "https://script.google.com/macros/s/AKfycbxVJYwrXe15W6ZTL_1fEXCGheajoVc2MKegyGI6XSNh2pHsepvn0bvBDBOTizXORP27/exec",
+    contacto: "atleticofimosiscontacto@gmail.com",
     retrasoSegundos: 3,     // cuánto tarda en salir el popup al entrar
     volverAMostrarDias: 7   // si lo cierran sin registrarse, cuándo vuelve a salir
   },
@@ -66,6 +66,9 @@ window.FIMO = {
      Si no hay ni whatsapp ni email, el botón de pedir sale como "Pedidos muy pronto". */
   tienda: {
     activo: true,
+    // Tienda oficial del proveedor: se muestra dentro de la página de tienda.
+    // Si está vacía, vuelve el sistema de pedido propio (tallas + WhatsApp/email).
+    zentral: "https://zentralsports.com/producto/atletico-fimosis/",
     precio: null,
     precioPersonalizacion: null,
     whatsapp: "",
