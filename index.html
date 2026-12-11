@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Atlético Fimosis · Est. 2026</title>
+  <meta name="description" content="Web oficial del Atlético Fimosis. Plantilla, partidos, clasificación y Fimo TV.">
+  <meta name="theme-color" content="#070908">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Atlético Fimosis · Est. 2026">
+  <meta property="og:description" content="Plantilla, partidos, clasificación en directo, Fimo TV y tienda del Atlético Fimosis. GRX League, Granada.">
+  <meta property="og:url" content="https://jknomktai-ship-it.github.io/atletico-fimosis/">
+  <meta property="og:image" content="https://jknomktai-ship-it.github.io/atletico-fimosis/assets/img/club/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/club/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Dosis:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+
+  <header class="top">
+    <div class="top__in">
+      <a href="#/" class="brand" aria-label="Atlético Fimosis, inicio">
+        <img src="assets/img/club/escudo.jpg" alt="" class="brand__crest">
+        <span class="brand__name">Atlético<b>Fimosis</b></span>
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href="#/" data-nav="inicio">Inicio</a>
+        <a href="#/plantilla" data-nav="plantilla">Plantilla</a>
+        <a href="#/partidos" data-nav="partidos">Partidos</a>
+        <a href="#/tv" data-nav="tv">Fimo TV</a>
+        <a href="#/club" data-nav="club">Club</a>
+        <a href="#/tienda" data-nav="tienda">Tienda</a>
+      </nav>
+      <button class="btn btn--sm top__join" type="button" data-join-open>Hazte socio</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="foot">
+    <div class="foot__in">
+      <div class="foot__brand">
+        <img src="assets/img/club/escudo.jpg" alt="">
+        <div>
+          <strong>Atlético Fimosis</strong>
+          <span id="foot-meta"></span>
+        </div>
+      </div>
+      <nav class="foot__nav" aria-label="Pie">
+        <a href="#/plantilla">Plantilla</a>
+        <a href="#/partidos">Partidos</a>
+        <a href="#/tv">Fimo TV</a>
+        <a href="#/club">Club</a>
+      </nav>
+      <button class="btn btn--sm" type="button" data-join-open>Hazte socio gratis</button>
+      <div class="foot__social" id="foot-social"></div>
+    </div>
+  </footer>
+
+  <div class="player-modal" id="modal" hidden>
+    <div class="player-modal__bg" data-close></div>
+    <div class="player-modal__box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="player-modal__bar">
+        <div>
+          <span class="tag" id="modal-tag"></span>
+          <h2 id="modal-title"></h2>
+          <p id="modal-sub"></p>
+        </div>
+        <button class="icon-btn" data-close aria-label="Cerrar">✕</button>
+      </div>
+      <video id="modal-video" controls muted playsinline preload="metadata" controlslist="nodownload"></video>
+      <div class="player-modal__nav">
+        <button class="btn btn--ghost" id="modal-prev">← Anterior</button>
+        <button class="btn btn--ghost" id="modal-next">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="join" id="join" hidden>
+    <div class="join__bg" data-join-close></div>
+    <div class="join__box" role="dialog" aria-modal="true" aria-labelledby="join-title">
+      <button class="icon-btn join__x" data-join-close aria-label="Cerrar">✕</button>
+      <div class="join__side" aria-hidden="true">
+        <img src="assets/img/club/escudo.jpg" alt="">
+        <span>Socio<br> <b>gratis</b></span>
+      </div>
+      <div class="join__main">
+        <div id="join-form-wrap">
+          <span class="kicker">Hazte socio · 0 €</span>
+          <h2 id="join-title">Regístrate y no te pierdas nada del Atlético Fimosis</h2>
+          <p class="join__lead">Resultados, goles, vídeos y el próximo partido antes que nadie. Es gratis y te das de baja cuando quieras.</p>
+          <form id="join-form" novalidate>
+            <label class="field">
+              <span>Nombre</span>
+              <input name="nombre" autocomplete="given-name" required maxlength="60" placeholder="Cómo te llamas">
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input name="email" type="email" autocomplete="email" required maxlength="120" placeholder="tu@email.com">
+            </label>
+            <label class="field">
+              <span>Tu jugador favorito <small>(opcional)</small></span>
+              <select name="favorito" id="join-fav"><option value="">Elige uno</option></select>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="acepto" required>
+              <span>Acepto que el Atlético Fimosis guarde mi nombre y email para enviarme novedades del club. <span id="join-legal"></span></span>
+            </label>
+            <input type="text" name="web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <p class="join__err" id="join-err" role="alert"></p>
+            <button class="btn join__submit" type="submit">Hacerme socio gratis</button>
+            <button class="join__later" type="button" data-join-close>Ahora no</button>
+          </form>
+        </div>
+        <div id="join-done" hidden>
+          <span class="kicker">Bienvenido a la familia</span>
+          <h2>Ya eres socio</h2>
+          <div class="carnet" id="carnet"></div>
+          <p class="join__lead">Te avisaremos de cada partido. Haz captura del carnet y presume.</p>
+          <button class="btn" type="button" data-join-close>Ver la web</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
