@@ -16,15 +16,16 @@ window.FIMO = {
     temporada: "2026/27",
     campo: "",                 // ej: "Pabellón Municipal X"
     patrocinador: "Easy Dona",
+    patrocinadorWeb: "https://www.instagram.com/easydona/",
     // Patrocinadores secundarios. logo: ruta a una imagen (opcional); web: enlace (opcional)
     patrocinadores: [
-      { nombre: "Nocturna", logo: "", web: "" },
-      { nombre: "Taberna de Nico", logo: "", web: "" }
+      { nombre: "Nocturna", logo: "", web: "https://www.instagram.com/nocturnagranada/" },
+      { nombre: "Taberna de Nico", logo: "", web: "https://www.instagram.com/latabernadelnico/" }
     ],
     marcaEquipacion: "Z",
     lema: "Calidad, cachondeo y croquetas.",
     redes: {
-      instagram: "",           // ej: "https://instagram.com/atleticofimosis"
+      instagram: "https://www.instagram.com/atleticofimosiscf/",
       tiktok: "",
       youtube: ""
     }

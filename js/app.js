@@ -225,13 +225,18 @@
       </a></li>`).join("")}</ol>`;
   }
 
+  const IG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2c-2.7 0-3.1 0-4.1.1-1.1 0-1.8.2-2.4.5-.7.3-1.2.6-1.8 1.2S2.8 5 2.6 5.6c-.3.6-.5 1.3-.5 2.4C2 9 2 9.3 2 12s0 3.1.1 4.1c0 1.1.2 1.8.5 2.4.3.7.6 1.2 1.2 1.8s1.1.9 1.8 1.2c.6.3 1.3.5 2.4.5 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c1.1 0 1.8-.2 2.4-.5.7-.3 1.2-.6 1.8-1.2s.9-1.1 1.2-1.8c.3-.6.5-1.3.5-2.4.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c0-1.1-.2-1.8-.5-2.4-.3-.7-.6-1.2-1.2-1.8S19 2.8 18.4 2.6c-.6-.3-1.3-.5-2.4-.5C15.1 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 1 0 1.5.2 1.9.3.5.2.8.4 1.1.7.4.4.6.7.7 1.1.1.4.3.9.3 1.9.1 1 .1 1.3.1 4s0 3-.1 4c0 1-.2 1.5-.3 1.9-.2.5-.4.8-.7 1.1-.4.4-.7.6-1.1.7-.4.1-.9.3-1.9.3-1 .1-1.3.1-4 .1s-3 0-4-.1c-1 0-1.5-.2-1.9-.3-.5-.2-.8-.4-1.1-.7-.4-.4-.6-.7-.7-1.1-.1-.4-.3-.9-.3-1.9-.1-1-.1-1.3-.1-4s0-3 .1-4c0-1 .2-1.5.3-1.9.2-.5.4-.8.7-1.1.4-.4.7-.6 1.1-.7.4-.1.9-.3 1.9-.3 1-.1 1.3-.1 4-.1z"/></svg>';
+  function igHandle(url) {
+    const m = /instagram\.com\/([^/?#]+)/.exec(url || "");
+    return m ? `<span class="sponsor__ig">${IG_ICON}@${esc(m[1])}</span>` : "";
+  }
   function sponsorsBlock() {
     const sec = C.patrocinadores || [];
     const card = (p, main) => {
       const inner = p.logo ? `<img src="${esc(p.logo)}" alt="${esc(p.nombre)}" loading="lazy">` : `<span class="sponsor__name">${esc(p.nombre)}</span>`;
       const tag = p.web ? "a" : "div";
       return `<${tag} class="sponsor${main ? " sponsor--main" : ""}"${p.web ? ` href="${esc(p.web)}" target="_blank" rel="noopener"` : ""}>
-        <span class="sponsor__role">${main ? "Patrocinador principal" : "Patrocinador"}</span>${inner}</${tag}>`;
+        <span class="sponsor__role">${main ? "Patrocinador principal" : "Patrocinador"}</span>${inner}${igHandle(p.web)}</${tag}>`;
     };
     return `
     <section class="wrap sec">
@@ -267,6 +272,7 @@
           <div class="hero__cta">
             <a class="btn" href="#/tv">Ver Fimo TV</a>
             <a class="btn btn--ghost" href="#/plantilla">Conoce la plantilla</a>
+            ${C.redes.instagram ? `<a class="btn btn--ghost btn--ig" href="${esc(C.redes.instagram)}" target="_blank" rel="noopener" aria-label="Instagram del Atlético Fimosis">${IG_ICON}<span>Síguenos</span></a>` : ""}
           </div>
         </div>
 
@@ -925,8 +931,8 @@
   $("#foot-meta").textContent = `Est. ${C.fundado} · ${C.ciudad} · ${C.liga}`;
   const r = C.redes;
   $("#foot-social").innerHTML = [["Instagram", r.instagram], ["TikTok", r.tiktok], ["YouTube", r.youtube]]
-    .filter(x => x[1]).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join("") ||
-    `<span>Patrocinado por <b>${esc(C.patrocinador)}</b>${(C.patrocinadores || []).length ? " · con " + C.patrocinadores.map(p => esc(p.nombre)).join(" y ") : ""}</span>`;
+    .filter(x => x[1]).map(([n, u]) => `<a class="foot__ig" href="${esc(u)}" target="_blank" rel="noopener">${n === "Instagram" ? IG_ICON + "@" + esc((/instagram\.com\/([^/?#]+)/.exec(u) || [])[1] || n) : n}</a>`).join("") +
+    `<span>Patrocinado por ${C.patrocinadorWeb ? `<a href="${esc(C.patrocinadorWeb)}" target="_blank" rel="noopener"><b>${esc(C.patrocinador)}</b></a>` : `<b>${esc(C.patrocinador)}</b>`}${(C.patrocinadores || []).length ? " · con " + C.patrocinadores.map(p => p.web ? `<a href="${esc(p.web)}" target="_blank" rel="noopener">${esc(p.nombre)}</a>` : esc(p.nombre)).join(" y ") : ""}</span>`;
 
   /* ---------- socios: popup de registro ---------- */
   const S = D.socios || {};

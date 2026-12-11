@@ -690,3 +690,13 @@ a.sponsor:hover { border-color: rgba(166,255,58,.45); transform: translateY(-2px
 .sponsor--main .sponsor__role { color: var(--lime); }
 .sponsor--main .sponsor__name { font-size: clamp(40px, 4.6vw, 64px); color: #fff; }
 @media (max-width: 760px) { .sponsors { grid-template-columns: 1fr 1fr; } .sponsor--main { grid-column: 1 / -1; } .sponsor { min-height: 120px; } }
+.sponsor__ig { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1 var(--cond); letter-spacing: .06em; color: var(--mute); transition: color .2s; }
+.sponsor__ig svg { width: 15px; height: 15px; fill: currentColor; }
+a.sponsor:hover .sponsor__ig { color: var(--lime); }
+.sponsor--main .sponsor__ig { color: #d6f5de; }
+.foot__social a { color: var(--txt); }
+.foot__social a:hover { color: var(--lime); }
+.foot__social { flex-wrap: wrap; align-items: center; }
+.foot__ig { display: inline-flex; align-items: center; gap: 6px; }
+.foot__ig svg, .btn--ig svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+.btn--ig { gap: 8px; }
