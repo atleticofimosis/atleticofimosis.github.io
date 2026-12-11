@@ -57,6 +57,15 @@ window.FIMO = {
     volverAMostrarDias: 7   // si lo cierran sin registrarse, cuándo vuelve a salir
   },
 
+  /* ---------- NAVIDAD ----------
+     Entre estas fechas (incluidas) la web se viste de Navidad sola, y al día
+     siguiente de "hasta" vuelve sola a la normal. Para verla antes: añade ?navidad=1 a la URL. */
+  navidad: {
+    desde: "2026-12-12",
+    hasta: "2027-01-06",
+    mensaje: "Feliz Navidad, afición fimosista. Líderes e invictos… y el mejor regalo: seguir sumando en 2027. ¡Vamos, Fimosis!"
+  },
+
   /* ---------- TIENDA ----------
      precio / precioPersonalizacion: número en euros o null ("precio por confirmar").
      whatsapp: número con prefijo, solo cifras (ej: "34600111222"). email: alternativa.

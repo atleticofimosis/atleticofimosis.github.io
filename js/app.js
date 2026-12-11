@@ -5,6 +5,17 @@
   const $ = (s, r = document) => r.querySelector(s);
   const main = $("#main");
 
+  /* ---------- Navidad (se activa y desactiva sola por fechas) ---------- */
+  const NAV = D.navidad || {};
+  function enNavidad(fecha) {
+    if (!NAV.desde || !NAV.hasta) return false;
+    const ini = new Date(NAV.desde + "T00:00:00"), fin = new Date(NAV.hasta + "T23:59:59");
+    return fecha >= ini && fecha <= fin;
+  }
+  const forzar = new URLSearchParams(location.search).get("navidad");
+  const ES_NAVIDAD = forzar === "1" ? true : forzar === "0" ? false : enNavidad(new Date());
+  document.documentElement.classList.toggle("navidad", ES_NAVIDAD);
+
   // Duraciones de los clips (segundos)
   const DUR = { clip01:17, clip02:11, clip03:26, clip04:10, clip05:21, clip06:11, clip07:9, clip08:29, clip09:16, clip10:15, clip11:17, clip12:12, clip13:8, clip14:9, clip15:9, clip16:13, clip17:27, clip18:13, clip19:30, clip20:14 };
 
@@ -256,19 +267,24 @@
     const nxMatch = D.proximo ? null : D.partidos.find(p => !hasScore(p));
     const nx = D.proximo || (nxMatch && { rival: nxMatch.rival, fecha: nxMatch.fecha, local: nxMatch.local, jornada: nxMatch.jornada, id: nxMatch.id });
 
-    const ticker = goals.map(c => {
+    const ticker = (ES_NAVIDAD ? `<span class="t-xmas">🎄 <b>Feliz Navidad, afición</b></span>` : "") + goals.map(c => {
       const j = player(c.jugadores[0]); const m = match(c.partido);
       return `<span>GOL <b>${esc(j ? shortName(j) : "")}</b>${m ? ` vs ${esc(m.rival)}` : ""}</span>`;
-    }).join("");
+    }).join("") + (ES_NAVIDAD ? `<span class="t-xmas">⭐ <b>Próspero 2027</b></span>` : "");
+    const snow = ES_NAVIDAD && !reduceMotion ? `<div class="snow" aria-hidden="true">${Array.from({ length: 46 }, (_, i) => {
+      const r = n => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
+      return `<i style="left:${(r(1) * 100).toFixed(1)}%;width:${(3 + r(2) * 5).toFixed(1)}px;height:${(3 + r(2) * 5).toFixed(1)}px;animation-duration:${(9 + r(3) * 12).toFixed(1)}s;animation-delay:-${(r(4) * 20).toFixed(1)}s;opacity:${(.35 + r(5) * .5).toFixed(2)}"></i>`;
+    }).join("")}</div>` : "";
 
     return `
     <section class="hero">
       <div class="hero__bg" style="background-image:url(assets/img/club/escudo-escena.jpg)"></div>
+      ${snow}
       <div class="hero__in">
         <div class="hero__copy">
-          <span class="kicker">Est. ${C.fundado} · ${esc(C.ciudad)} · ${esc(C.liga)}${C.division ? " · " + esc(C.division) : ""}</span>
+          <span class="kicker">${ES_NAVIDAD ? "🎄 Navidad " + new Date().getFullYear() + " · " : ""}Est. ${C.fundado} · ${esc(C.ciudad)} · ${esc(C.liga)}${C.division ? " · " + esc(C.division) : ""}</span>
           <h1>Atlético<br><span>Fimosis</span></h1>
-          ${C.lema ? `<p>${esc(C.lema)}</p>` : ""}
+          ${ES_NAVIDAD && NAV.mensaje ? `<p class="xmas-msg">${esc(NAV.mensaje)}</p>` : C.lema ? `<p>${esc(C.lema)}</p>` : ""}
           <div class="hero__cta">
             <a class="btn" href="#/tv">Ver Fimo TV</a>
             <a class="btn btn--ghost" href="#/plantilla">Conoce la plantilla</a>
@@ -687,6 +703,7 @@
     const Z = TI.zentral;
     const tiendaOficial = Z ? `
     <section class="wrap sec sec--tight" id="tienda-oficial">
+      ${ES_NAVIDAD ? `<div class="xmas-shop"><span>🎁</span><p><b>Regala la equipación del Fimosis esta Navidad.</b> Pidiéndola ahora llega a principios de enero.</p></div>` : ""}
       <div class="zentral">
         <div class="zentral__bar">
           <span class="zentral__title"><span class="live-dot"></span>Tienda oficial · Zentral Sports</span>
@@ -968,7 +985,10 @@
   function renderCarnet(s) {
     const fav = s.favorito && player(s.favorito);
     const since = new Date(s.fecha).toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+    const xmas = enNavidad(new Date(s.fecha));
+    $("#carnet").classList.toggle("carnet--navidad", xmas);
     $("#carnet").innerHTML = `
+      ${xmas ? `<span class="carnet__xmas">🎄 Edición Navidad ${new Date(s.fecha).getMonth() === 0 ? new Date(s.fecha).getFullYear() - 1 : new Date(s.fecha).getFullYear()}</span>` : ""}
       <div class="carnet__top"><img src="assets/img/club/escudo.jpg" alt=""><span>Atlético Fimosis<small>Carnet de socio · ${esc(C.temporada)}</small></span></div>
       <strong class="carnet__name">${esc(s.nombre)}</strong>
       <div class="carnet__row">

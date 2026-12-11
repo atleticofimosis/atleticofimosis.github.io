@@ -715,3 +715,32 @@ a.sponsor:hover .sponsor__ig { color: var(--lime); }
 .zentral__note a { color: var(--lime); }
 .shop__goto { justify-content: center; width: 100%; margin-top: 6px; }
 @media (max-width: 760px) { .zentral__frame { height: 78vh; min-height: 520px; } .zentral__bar .btn { width: 100%; justify-content: center; } }
+
+/* =========================================================
+   NAVIDAD (solo con html.navidad, se activa por fechas)
+   ========================================================= */
+.snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.snow i { position: absolute; top: -12px; border-radius: 50%; background: #fff; filter: blur(.3px); animation: nieve linear infinite; }
+@keyframes nieve { to { transform: translate3d(40px, 105vh, 0); } }
+.hero__in { z-index: 2; }
+.xmas-msg { margin-top: 22px; max-width: 40ch; font-size: 19px; color: #f3f6f4; padding: 14px 18px; border-radius: 14px; background: rgba(160, 20, 30, .28); border: 1px solid rgba(255, 210, 120, .35); }
+.navidad .ticker .t-xmas { color: #b0121b; }
+.navidad .ticker .t-xmas b { color: #b0121b; }
+
+/* gorro de Papá Noel sobre el escudo de la cabecera */
+.navidad .brand { position: relative; }
+.navidad .brand::before {
+  content: ""; position: absolute; left: -6px; top: -12px; width: 30px; height: 26px; transform: rotate(-22deg); pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 52'%3E%3Cpath d='M10 40 C14 18 30 4 50 8 C44 14 42 24 46 36 Z' fill='%23c8102e'/%3E%3Crect x='4' y='36' width='46' height='12' rx='6' fill='%23fff'/%3E%3Ccircle cx='50' cy='9' r='6' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.5));
+}
+
+/* carnet edición Navidad */
+.carnet--navidad { border-color: #e2b65c; box-shadow: 0 20px 50px rgba(0,0,0,.5), 0 0 0 1px rgba(226,182,92,.4), 0 0 30px rgba(200,16,46,.25); }
+.carnet__xmas { position: absolute; top: 12px; right: 14px; z-index: 1; padding: 4px 9px; border-radius: 999px; background: #c8102e; color: #fff; font: 700 11px/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.carnet { position: relative; }
+
+/* aviso navideño de la tienda */
+.xmas-shop { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding: 14px 18px; border-radius: var(--r-lg); background: linear-gradient(90deg, rgba(200,16,46,.28), rgba(200,16,46,.08)); border: 1px solid rgba(226,182,92,.35); }
+.xmas-shop span { font-size: 28px; }
+.xmas-shop p { margin: 0; color: #f3f6f4; }
