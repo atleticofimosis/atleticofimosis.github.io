@@ -16,6 +16,11 @@ window.FIMO = {
     temporada: "2026/27",
     campo: "",                 // ej: "Pabellón Municipal X"
     patrocinador: "Easy Dona",
+    // Patrocinadores secundarios. logo: ruta a una imagen (opcional); web: enlace (opcional)
+    patrocinadores: [
+      { nombre: "Nocturna", logo: "", web: "" },
+      { nombre: "Taberna de Nico", logo: "", web: "" }
+    ],
     marcaEquipacion: "Z",
     lema: "Calidad, cachondeo y croquetas.",
     redes: {

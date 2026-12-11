@@ -225,6 +225,24 @@
       </a></li>`).join("")}</ol>`;
   }
 
+  function sponsorsBlock() {
+    const sec = C.patrocinadores || [];
+    const card = (p, main) => {
+      const inner = p.logo ? `<img src="${esc(p.logo)}" alt="${esc(p.nombre)}" loading="lazy">` : `<span class="sponsor__name">${esc(p.nombre)}</span>`;
+      const tag = p.web ? "a" : "div";
+      return `<${tag} class="sponsor${main ? " sponsor--main" : ""}"${p.web ? ` href="${esc(p.web)}" target="_blank" rel="noopener"` : ""}>
+        <span class="sponsor__role">${main ? "Patrocinador principal" : "Patrocinador"}</span>${inner}</${tag}>`;
+    };
+    return `
+    <section class="wrap sec">
+      ${sectionHead("Gracias a", "Patrocinadores")}
+      <div class="sponsors">
+        ${card({ nombre: C.patrocinador, logo: C.patrocinadorLogo || "", web: C.patrocinadorWeb || "" }, true)}
+        ${sec.map(p => card(p, false)).join("")}
+      </div>
+    </section>`;
+  }
+
   function viewHome() {
     const goals = D.clips.filter(c => c.tipo === "gol");
     const st = standing();
@@ -325,7 +343,8 @@
           ${TI.activo !== false ? `<div class="hero__cta"><a class="btn" href="#/tienda">Personaliza la tuya</a></div>` : ""}
         </div>
       </div>
-    </section>`;
+    </section>
+    ${sponsorsBlock()}`;
   }
 
   function viewSquad() {
@@ -570,7 +589,8 @@
         ${(r.instagram || r.tiktok || r.youtube) ? `<div class="hero__cta">${r.instagram ? `<a class="btn" href="${esc(r.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ""}${r.tiktok ? `<a class="btn btn--ghost" href="${esc(r.tiktok)}" target="_blank" rel="noopener">TikTok</a>` : ""}${r.youtube ? `<a class="btn btn--ghost" href="${esc(r.youtube)}" target="_blank" rel="noopener">YouTube</a>` : ""}</div>` : ""}
       </div>
       <div class="mister"><img src="assets/img/club/todos-la-quieren.jpg" alt="Toda la plantilla agarrando la camiseta del club" loading="lazy"></div>
-    </section>`;
+    </section>
+    ${sponsorsBlock()}`;
   }
 
   /* ---------- TIENDA ---------- */
@@ -906,7 +926,7 @@
   const r = C.redes;
   $("#foot-social").innerHTML = [["Instagram", r.instagram], ["TikTok", r.tiktok], ["YouTube", r.youtube]]
     .filter(x => x[1]).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join("") ||
-    `<span>Patrocinado por <b>${esc(C.patrocinador)}</b></span>`;
+    `<span>Patrocinado por <b>${esc(C.patrocinador)}</b>${(C.patrocinadores || []).length ? " · con " + C.patrocinadores.map(p => esc(p.nombre)).join(" y ") : ""}</span>`;
 
   /* ---------- socios: popup de registro ---------- */
   const S = D.socios || {};
