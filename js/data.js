@@ -57,6 +57,19 @@ window.FIMO = {
     volverAMostrarDias: 7   // si lo cierran sin registrarse, cuándo vuelve a salir
   },
 
+  /* ---------- VITRINA (palmarés) ----------
+     colectivo: títulos del club. estado: "ganado" (trofeo conseguido) | "en juego" (se está disputando).
+     individual: premios ganados por jugadores. jugador: id de la plantilla.
+     Los líderes de la temporada (pichichi, asistentes) y los récords se calculan solos. */
+  vitrina: {
+    colectivo: [
+      { titulo: "Liga · 3ª División", competicion: "GRX League", temporada: "2026/27", estado: "en juego", detalle: "Líderes e invictos. A por el primer título de la historia del club." }
+    ],
+    individual: [
+      // Ejemplo: { titulo: "Pichichi 3ª División", temporada: "2026/27", jugador: "lucho", detalle: "15 goles" }
+    ]
+  },
+
   /* ---------- NAVIDAD ----------
      Entre estas fechas (incluidas) la web se viste de Navidad sola, y al día
      siguiente de "hasta" vuelve sola a la normal. Para verla antes: añade ?navidad=1 a la URL. */
@@ -140,7 +153,7 @@ window.FIMO = {
     { id: "j6-cisneros", jornada: 6, fecha: "", rival: "Atlético Cisneros", local: true, golesFimo: 9, golesRival: 1, goleadores: ["lucho","lucho","lucho","lucho","lucho","brayan","brayan","lino","pedro"], alineacion: [], cronica: "" },
     { id: "j7-tronchamulas", jornada: 7, fecha: "", rival: "Tronchamulas", local: false, golesFimo: 16, golesRival: 0, goleadores: ["lucho","lucho","lucho","lucho","pablo","pablo","pablo","pablo","paco","paco","paco","alex","brayan","jose","lino","sergio"], alineacion: [], cronica: "" },
     { id: "j8-tuercebotas", jornada: 8, fecha: "", rival: "Tuercebotas FC", local: true, golesFimo: 12, golesRival: 4, goleadores: ["lino","lino","lino","brayan","brayan","paco","paco","jose","jose","fabregas","fabregas","pedro"], alineacion: [], cronica: "" },
-    { id: "j9-fernando", jornada: 9, fecha: "", rival: "Fernando FC", local: false, golesFimo: null, golesRival: null, goleadores: [], alineacion: [], cronica: "" }
+    { id: "j9-fernando", jornada: 9, fecha: "2026-12-16T22:00", campo: "Fuente Nueva", rival: "Fernando FC", local: false, golesFimo: null, golesRival: null, goleadores: [], alineacion: [], cronica: "" }
   ],
 
   // Clasificación de la liga. Deja [] si aún no la tienes.

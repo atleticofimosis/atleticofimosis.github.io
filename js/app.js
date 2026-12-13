@@ -265,7 +265,7 @@
     const played = D.partidos.filter(hasScore);
     const last = played[played.length - 1] || D.partidos[D.partidos.length - 1];
     const nxMatch = D.proximo ? null : D.partidos.find(p => !hasScore(p));
-    const nx = D.proximo || (nxMatch && { rival: nxMatch.rival, fecha: nxMatch.fecha, local: nxMatch.local, jornada: nxMatch.jornada, id: nxMatch.id });
+    const nx = D.proximo || (nxMatch && { rival: nxMatch.rival, fecha: nxMatch.fecha, local: nxMatch.local, jornada: nxMatch.jornada, campo: nxMatch.campo, id: nxMatch.id });
 
     const ticker = (ES_NAVIDAD ? `<span class="t-xmas">🎄 <b>Feliz Navidad, afición</b></span>` : "") + goals.map(c => {
       const j = player(c.jugadores[0]); const m = match(c.partido);
@@ -825,6 +825,99 @@
     else if (TI.email) location.href = `mailto:${TI.email}?subject=${encodeURIComponent("Pedido camiseta Atlético Fimosis")}&body=${encodeURIComponent(txt)}`;
   });
 
+  /* ---------- VITRINA ---------- */
+  const TROFEO = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 6h28v8h10v6c0 9-6 15-14 16-2 5-6 8-8 9v7h9v8H21v-8h9v-7c-2-1-6-4-8-9-8-1-14-7-14-16v-6h10V6zm-6 14c0 5 3 9 7 10-1-3-1-6-1-10h-6zm40 0h-6c0 4 0 7-1 10 4-1 7-5 7-10z"/></svg>`;
+  const MEDALLA = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4h10l6 14-8 4zM44 4H34l-6 14 8 4z"/><circle cx="32" cy="40" r="18"/><path d="M32 29l3.4 7 7.6 1-5.5 5.3 1.3 7.6L32 46.3l-6.8 3.6 1.3-7.6L21 37l7.6-1z" fill="#0b0d0c"/></svg>`;
+
+  function vitrinaRecords() {
+    const played = D.partidos.filter(hasScore).sort((a, b) => (a.jornada || 0) - (b.jornada || 0));
+    if (!played.length) return [];
+    const big = played.slice().sort((a, b) => (b.golesFimo - b.golesRival) - (a.golesFimo - a.golesRival))[0];
+    let hat = null;
+    played.forEach(p => {
+      const c = {};
+      p.goleadores.forEach(g => c[g] = (c[g] || 0) + 1);
+      Object.entries(c).forEach(([id, n]) => { if (!hat || n > hat.n) hat = { id, n, p }; });
+    });
+    let racha = 0;
+    for (let i = played.length - 1; i >= 0 && resultOf(played[i]) !== "D"; i--) racha++;
+    const porteria = played.filter(p => p.golesRival === 0).length;
+    const gf = played.reduce((n, p) => n + p.golesFimo, 0);
+    const out = [
+      { valor: `${big.golesFimo}–${big.golesRival}`, titulo: "Mayor goleada", detalle: `${big.local ? "Fimosis – " + big.rival : big.rival + " – Fimosis"} · Jornada ${big.jornada}`, link: `#/partido/${big.id}` },
+      hat && player(hat.id) ? { valor: hat.n, titulo: "Más goles en un partido", detalle: `${fullName(player(hat.id))} vs ${hat.p.rival}`, link: `#/jugador/${hat.id}` } : null,
+      { valor: racha, titulo: "Partidos seguidos sin perder", detalle: racha === played.length ? "Invictos en toda la temporada" : "Racha actual" },
+      { valor: gf, titulo: "Goles a favor", detalle: `En ${played.length} partidos · ${(gf / played.length).toFixed(1).replace(".", ",")} por partido` },
+      { valor: porteria, titulo: "Porterías a cero", detalle: "Partidos sin encajar" }
+    ];
+    return out.filter(Boolean);
+  }
+
+  function viewVitrina() {
+    const V = D.vitrina || {};
+    const col = V.colectivo || [];
+    const ind = V.individual || [];
+    const lider = (fn, unidad) => {
+      const t = D.jugadores.map(j => ({ j, n: fn(j) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n)[0];
+      return t ? { j: t.j, n: t.n, unidad } : null;
+    };
+    const pichichi = lider(goalsOf, "goles"), asist = lider(assistsOf, "asistencias");
+    const enCurso = [pichichi && { titulo: "Pichichi del equipo", ...pichichi }, asist && { titulo: "Máximo asistente", ...asist }].filter(Boolean);
+
+    return `
+    <section class="page-head wrap">
+      <span class="kicker">Palmarés</span>
+      <h1>Vitrina</h1>
+      <p>Títulos, premios y récords del Atlético Fimosis desde ${C.fundado}.</p>
+    </section>
+
+    <section class="wrap sec sec--tight">
+      ${sectionHead("Colectivo", "Títulos del club")}
+      <div class="trophies">
+        ${col.length ? col.map(t => `
+          <article class="trophy trophy--${t.estado === "ganado" ? "won" : "live"}">
+            <div class="trophy__icon">${TROFEO}</div>
+            <span class="trophy__state">${t.estado === "ganado" ? "Campeones" : "En juego"}</span>
+            <h3>${esc(t.titulo)}</h3>
+            <p class="trophy__meta">${esc([t.competicion, t.temporada].filter(Boolean).join(" · "))}</p>
+            ${t.detalle ? `<p class="trophy__text">${esc(t.detalle)}</p>` : ""}
+          </article>`).join("") : `<p class="note">El primer título está por llegar.</p>`}
+      </div>
+    </section>
+
+    <section class="wrap sec">
+      ${sectionHead("Individual", "Premios de jugadores")}
+      ${ind.length ? `<div class="awards">${ind.map(a => { const j = player(a.jugador); return `
+        <a class="award" href="${j ? "#/jugador/" + j.id : "#/vitrina"}">
+          <div class="award__icon">${MEDALLA}</div>
+          ${j ? avatar(j, "ava--md") : ""}
+          <span><small>${esc(a.temporada || "")}</small><b>${esc(a.titulo)}</b>${j ? esc(fullName(j)) : ""}${a.detalle ? ` · ${esc(a.detalle)}` : ""}</span>
+        </a>`; }).join("")}</div>` : ""}
+      ${enCurso.length ? `
+        <h3 class="group-title vitrina__sub">Temporada ${esc(C.temporada)} · en curso</h3>
+        <div class="awards">${enCurso.map(a => `
+          <a class="award award--live" href="#/jugador/${a.j.id}">
+            <div class="award__icon">${MEDALLA}</div>
+            ${avatar(a.j, "ava--md")}
+            <span><small>${esc(a.titulo)}</small><b>${esc(fullName(a.j))}</b>${a.n} ${a.unidad}</span>
+          </a>`).join("")}
+        </div>
+        ${D.live ? liveNote() : ""}` : ""}
+    </section>
+
+    <section class="wrap sec">
+      ${sectionHead("Historia", "Récords del club")}
+      <div class="records">
+        ${vitrinaRecords().map(r => `
+          <${r.link ? `a href="${r.link}"` : "div"} class="record">
+            <b>${esc(r.valor)}</b>
+            <span>${esc(r.titulo)}</span>
+            <small>${esc(r.detalle)}</small>
+          </${r.link ? "a" : "div"}>`).join("")}
+      </div>
+    </section>`;
+  }
+
   function viewNotFound() {
     return `<section class="page-head wrap"><span class="kicker">Fuera de juego</span><h1>404</h1><p>Esta página no existe. <a href="#/">Volver al inicio</a>.</p></section>`;
   }
@@ -844,12 +937,13 @@
       partido: [() => viewMatch(id), "partidos"],
       tv: [viewTV, "tv"],
       club: [viewClub, "club"],
-      tienda: [viewShop, "tienda"]
+      tienda: [viewShop, "tienda"],
+      vitrina: [viewVitrina, "vitrina"]
     };
     const [fn, nav] = views[r] || [viewNotFound, ""];
     main.innerHTML = fn();
     document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("is-on", a.dataset.nav === nav));
-    const titles = { inicio: "", plantilla: "Plantilla · ", partidos: "Partidos · ", tv: "Fimo TV · ", club: "El club · ", tienda: "Tienda · " };
+    const titles = { inicio: "", plantilla: "Plantilla · ", partidos: "Partidos · ", tv: "Fimo TV · ", club: "El club · ", tienda: "Tienda · ", vitrina: "Vitrina · " };
     document.title = (titles[nav] ?? "") + "Atlético Fimosis";
     window.scrollTo(0, keepScroll ? y : 0);
     startCountdown();
@@ -865,6 +959,7 @@
     const t = new Date(el.dataset.date).getTime();
     const tick = () => {
       const d = Math.max(0, t - Date.now());
+      if (d === 0) { el.innerHTML = `<p class="countdown__live"><span class="live-dot"></span>¡Partido en juego!</p>`; clearInterval(cdTimer); return; }
       const u = [Math.floor(d / 864e5), Math.floor(d / 36e5) % 24, Math.floor(d / 6e4) % 60, Math.floor(d / 1e3) % 60];
       el.innerHTML = ["Días", "Horas", "Min", "Seg"].map((l, i) => `<div><b>${String(u[i]).padStart(2, "0")}</b><span>${l}</span></div>`).join("");
     };

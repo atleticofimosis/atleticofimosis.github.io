@@ -744,3 +744,42 @@ a.sponsor:hover .sponsor__ig { color: var(--lime); }
 .xmas-shop { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding: 14px 18px; border-radius: var(--r-lg); background: linear-gradient(90deg, rgba(200,16,46,.28), rgba(200,16,46,.08)); border: 1px solid rgba(226,182,92,.35); }
 .xmas-shop span { font-size: 28px; }
 .xmas-shop p { margin: 0; color: #f3f6f4; }
+
+/* cuenta atrás: partido en juego */
+.countdown__live { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 14px; border-radius: 12px; background: rgba(166,255,58,.12); font: 400 26px/1 var(--display); text-transform: uppercase; color: var(--lime); }
+
+/* carnet: textos pequeños en blanco */
+.carnet__top small, .carnet__row small { color: #ffffff; opacity: .92; }
+.carnet__row, .carnet__top, .carnet__name { color: #ffffff; }
+
+/* ---------- VITRINA ---------- */
+.trophies { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.trophy { position: relative; padding: 28px 24px 24px; border-radius: var(--r-lg); background: radial-gradient(ellipse at 50% 0%, rgba(226,182,92,.18), transparent 65%), var(--card); border: 1px solid rgba(226,182,92,.35); text-align: center; overflow: hidden; }
+.trophy__icon svg { width: 84px; height: 84px; fill: #e2b65c; filter: drop-shadow(0 10px 24px rgba(226,182,92,.35)); }
+.trophy--live .trophy__icon svg { fill: transparent; stroke: #e2b65c; stroke-width: 2.2; stroke-dasharray: 4 4; filter: none; opacity: .85; }
+.trophy__state { display: inline-block; margin-top: 14px; padding: 5px 10px; border-radius: 999px; font: 700 11px/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; background: #e2b65c; color: #1a1406; }
+.trophy--live .trophy__state { background: rgba(166,255,58,.16); color: var(--lime); }
+.trophy h3 { margin-top: 12px; font-size: 28px; }
+.trophy__meta { margin-top: 6px; font: 600 13px/1.2 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.trophy__text { margin-top: 12px; color: #c9d3cc; font-size: 15px; }
+
+.vitrina__sub { margin-top: 8px; font-size: 22px; color: var(--mute); }
+.awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.award { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--line); transition: border-color .2s, transform .25s var(--ease); }
+a.award:hover { border-color: rgba(226,182,92,.5); transform: translateY(-2px); }
+.award__icon svg { width: 40px; height: 40px; fill: #e2b65c; }
+.award--live .award__icon svg { fill: var(--lime); }
+.award span { display: grid; gap: 2px; font-size: 14px; color: var(--mute); }
+.award small { font: 700 11px/1.2 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: #e2b65c; }
+.award--live small { color: var(--lime); }
+.award b { font: 400 22px/1 var(--display); text-transform: uppercase; color: var(--txt); }
+
+.records { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.record { display: grid; gap: 6px; padding: 20px; border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--line); transition: border-color .2s; }
+a.record:hover { border-color: rgba(166,255,58,.45); }
+.record b { font: 400 52px/1 var(--display); color: var(--lime); }
+.record span { font: 700 15px/1.2 var(--cond); letter-spacing: .06em; text-transform: uppercase; }
+.record small { color: var(--mute); font-size: 13px; }
+
+/* menú inferior con 7 pestañas */
+@media (max-width: 760px) { .nav a { font-size: 9.5px; letter-spacing: -.01em; } }
