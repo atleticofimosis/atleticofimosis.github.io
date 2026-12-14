@@ -57,6 +57,16 @@ window.FIMO = {
     volverAMostrarDias: 7   // si lo cierran sin registrarse, cuándo vuelve a salir
   },
 
+  /* ---------- PORRA (solo socios) ----------
+     endpoint: dirección del script de Google que comprueba socios y guarda las porras.
+     Se desbloquea con un código de 4 cifras único para cada socio (columna "Código porra" de la hoja), que le llega por correo. */
+  porra: {
+    activo: true,
+    endpoint: "https://script.google.com/macros/s/AKfycbxVJYwrXe15W6ZTL_1fEXCGheajoVc2MKegyGI6XSNh2pHsepvn0bvBDBOTizXORP27/exec",
+    puntosExacto: 3,
+    puntosSigno: 1
+  },
+
   /* ---------- VITRINA (palmarés) ----------
      colectivo: títulos del club. estado: "ganado" (trofeo conseguido) | "en juego" (se está disputando).
      individual: premios ganados por jugadores. jugador: id de la plantilla.

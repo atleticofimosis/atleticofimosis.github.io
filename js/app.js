@@ -468,6 +468,150 @@
       </section>` : ""}`;
   }
 
+  /* ---------- PORRA (solo socios) ---------- */
+  const PZ = D.porra || {};
+  const K_PORRA = "fimo-porra";
+  const CANDADO = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3zm3 4a1.5 1.5 0 0 0-1 2.6V18h2v-1.4a1.5 1.5 0 0 0-1-2.6z"/></svg>`;
+  const porraSesion = () => { try { return JSON.parse(localStorage.getItem(K_PORRA) || "null"); } catch (e) { return null; } };
+  const porraState = { apuestas: null, ranking: null, cargando: false };
+  async function porraApi(datos) {
+    const r = await fetch(PZ.endpoint, { method: "POST", body: new URLSearchParams(datos) });
+    return r.json();
+  }
+  const kickoff = p => p.fecha ? new Date(p.fecha) : null;
+  const porraAbierta = p => !hasScore(p) && kickoff(p) && kickoff(p) > new Date();
+  function puntosDe(ap, p) {
+    if (!hasScore(p) || ap == null) return null;
+    if (ap.gf === p.golesFimo && ap.gr === p.golesRival) return PZ.puntosExacto ?? 3;
+    const s = (a, b) => Math.sign(a - b);
+    return s(ap.gf, ap.gr) === s(p.golesFimo, p.golesRival) ? (PZ.puntosSigno ?? 1) : 0;
+  }
+
+  function viewPorra() {
+    const ses = porraSesion();
+    const reglas = `<ul class="porra__rules"><li><b>${PZ.puntosExacto ?? 3} puntos</b> si aciertas el resultado exacto</li><li><b>${PZ.puntosSigno ?? 1} punto</b> si aciertas quién gana o el empate</li><li>Puedes cambiar tu resultado hasta que empiece el partido</li></ul>`;
+    const head = `
+    <section class="page-head wrap">
+      <span class="kicker kicker--lock">${CANDADO}Exclusivo socios</span>
+      <h1>Porra</h1>
+      <p>Pon tu resultado de cada partido del Fimosis y compite con el resto de socios.</p>
+    </section>`;
+    if (!ses) return head + `
+    <section class="wrap sec sec--tight">
+      <div class="lock">
+        <div class="lock__icon">${CANDADO}</div>
+        <h2>Zona de socios</h2>
+        <p>Escribe tu <b>código de 4 cifras</b>. Te llegó por correo al hacerte socio.</p>
+        <form class="lock__form lock__form--code" id="porra-login" novalidate>
+          <label class="field"><span>Código</span><input name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required></label>
+          <button class="btn" type="submit">Desbloquear</button>
+        </form>
+        <p class="join__err" id="porra-err" role="alert"></p>
+        <p class="lock__alt">¿Aún no eres socio? <button type="button" class="link-btn" data-join-open>Hazte socio gratis</button> y juega desde el próximo partido.</p>
+      </div>
+      ${reglas}
+    </section>`;
+
+    if (!porraState.apuestas && !porraState.cargando) cargarPorra();
+    const proximos = D.partidos.filter(porraAbierta).sort((a, b) => kickoff(a) - kickoff(b));
+    const mias = porraState.apuestas || {};
+    const tarjeta = p => {
+      const ap = mias[p.id];
+      const izq = p.local ? "Fimosis" : p.rival, der = p.local ? p.rival : "Fimosis";
+      const vi = ap ? (p.local ? ap.gf : ap.gr) : "", vd = ap ? (p.local ? ap.gr : ap.gf) : "";
+      return `
+      <form class="pcard-porra" data-porra="${p.id}" novalidate>
+        <span class="pcard-porra__meta">Jornada ${p.jornada} · ${esc(fmtDate(p.fecha))}${p.campo ? " · " + esc(p.campo) : ""}</span>
+        <div class="pcard-porra__score">
+          <span class="pcard-porra__team">${p.local ? `<img src="assets/img/club/escudo.jpg" alt="">` : crest(p.rival)}${esc(izq)}</span>
+          <input name="izq" inputmode="numeric" maxlength="2" value="${vi}" aria-label="Goles ${esc(izq)}">
+          <b>–</b>
+          <input name="der" inputmode="numeric" maxlength="2" value="${vd}" aria-label="Goles ${esc(der)}">
+          <span class="pcard-porra__team">${p.local ? crest(p.rival) : `<img src="assets/img/club/escudo.jpg" alt="">`}${esc(der)}</span>
+        </div>
+        <button class="btn" type="submit">${ap ? "Cambiar mi resultado" : "Guardar mi resultado"}</button>
+        <p class="pcard-porra__msg" role="status">${ap ? `Tu porra: <b>${esc(izq)} ${vi} – ${vd} ${esc(der)}</b> · se cierra al empezar el partido` : "Se cierra a la hora del partido"}</p>
+      </form>`;
+    };
+    const rk = porraState.ranking;
+    return head + `
+    <section class="wrap sec sec--tight">
+      <div class="porra__me"><span>Hola, <b>${esc(ses.nombre)}</b> · Porra desbloqueada</span><button type="button" class="link-btn" data-porra-salir>Salir</button></div>
+      <h2 class="group-title">Próximo partido</h2>
+      ${porraState.cargando && !porraState.apuestas ? `<p class="note">Cargando tu porra…</p>` : proximos.length ? `<div class="porra__list">${proximos.map(tarjeta).join("")}</div>` : `<p class="note">No hay ningún partido abierto ahora mismo. La porra se abre en cuanto el próximo partido tiene fecha y hora.</p>`}
+      ${reglas}
+    </section>
+    <section class="wrap sec">
+      ${sectionHead("Temporada " + C.temporada, "Clasificación de la porra")}
+      ${!rk ? `<p class="note">Cargando…</p>` : !rk.length ? `<p class="note">La clasificación aparece cuando se juegue el primer partido con porra.</p>` : `
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>#</th><th class="l">Socio</th><th>Jugadas</th><th>Exactos</th><th>Pts</th></tr></thead>
+          <tbody>${rk.map((r, i) => `<tr class="${r.yo ? "me" : ""}"><td>${i + 1}</td><td class="l">${esc(r.nombre)}</td><td>${r.jugadas}</td><td>${r.exactos}</td><td><b>${r.pts}</b></td></tr>`).join("")}</tbody>
+        </table></div>`}
+    </section>`;
+  }
+
+  async function cargarPorra() {
+    const ses = porraSesion();
+    if (!ses || !PZ.endpoint) return;
+    porraState.cargando = true;
+    try {
+      const r = await porraApi({ accion: "datos", codigo: ses.codigo });
+      if (!r.ok) { localStorage.removeItem(K_PORRA); porraState.apuestas = null; }
+      else {
+        porraState.apuestas = {};
+        (r.mias || []).forEach(a => porraState.apuestas[a.partido] = { gf: +a.gf, gr: +a.gr });
+        const tabla = {};
+        (r.todas || []).forEach(a => {
+          const p = match(a.partido); const pts = p && puntosDe({ gf: +a.gf, gr: +a.gr }, p);
+          if (pts == null) return;
+          const t = tabla[a.socio] = tabla[a.socio] || { nombre: a.nombre, yo: !!a.yo, jugadas: 0, exactos: 0, pts: 0 };
+          t.jugadas++; t.pts += pts; if (pts === (PZ.puntosExacto ?? 3)) t.exactos++;
+        });
+        porraState.ranking = Object.values(tabla).sort((a, b) => b.pts - a.pts || b.exactos - a.exactos || a.nombre.localeCompare(b.nombre));
+      }
+    } catch (e) { porraState.apuestas = porraState.apuestas || {}; porraState.ranking = porraState.ranking || []; }
+    porraState.cargando = false;
+    if (location.hash.startsWith("#/porra")) render(true);
+  }
+
+  /* ---------- QUINIELA (1 X 2 de la temporada) ---------- */
+  const K_QUINI = "fimo-quiniela";
+  const quiniPicks = () => { try { return JSON.parse(localStorage.getItem(K_QUINI)) || {}; } catch (e) { return {}; } };
+  function quiniela() {
+    const picks = quiniPicks();
+    const vueltas = {};
+    D.partidos.forEach(p => { const v = p.vuelta || (p.jornada <= 9 ? 1 : 2); (vueltas[v] = vueltas[v] || []).push(p); });
+    return Object.entries(vueltas).map(([v, list]) => `
+      <div class="quini">
+        <div class="quini__head"><span>${v === "1" ? "1ª" : "2ª"} vuelta</span><b>1</b><b>X</b><b>2</b></div>
+        ${list.sort((a, b) => a.jornada - b.jornada).map(p => {
+          const local = p.local ? "Atlético Fimosis" : p.rival, visit = p.local ? p.rival : "Atlético Fimosis";
+          const r = resultOf(p);
+          const signo = !r ? null : p.golesFimo === p.golesRival ? "X" : (r === "V") === p.local ? "1" : "2";
+          const cls = r === "V" ? "win" : r === "E" ? "draw" : r === "D" ? "loss" : "";
+          const marcador = hasScore(p) ? (p.local ? `${p.golesFimo}–${p.golesRival}` : `${p.golesRival}–${p.golesFimo}`) : (p.fecha ? esc(fmtDate(p.fecha)) : "Por jugar");
+          const mio = picks[p.id];
+          const partido = `<span class="quini__match"><span class="${p.local ? "me" : ""}">${esc(local)}</span><small>${marcador}</small><span class="${p.local ? "" : "me"}">${esc(visit)}</span></span>`;
+          if (!r) {
+            // Por jugar: cada socio/aficionado marca su 1 X 2 (se guarda en su móvil)
+            return `
+          <div class="quini__row is-next">
+            <span class="quini__j">${p.jornada}</span>
+            <a class="quini__go" href="#/partido/${p.id}">${partido}</a>
+            ${["1", "X", "2"].map(s => `<button type="button" class="quini__cell quini__pick${mio === s ? " is-mine" : ""}" data-quini="${p.id}" data-signo="${s}" aria-pressed="${mio === s}" aria-label="Jornada ${p.jornada}: ${s === "X" ? "empate" : s === "1" ? "gana " + esc(local) : "gana " + esc(visit)}">${s}</button>`).join("")}
+          </div>`;
+          }
+          return `
+          <a class="quini__row" href="#/partido/${p.id}">
+            <span class="quini__j">${p.jornada}</span>
+            ${partido}
+            ${["1", "X", "2"].map(s => `<span class="quini__cell${signo === s ? " is-" + cls : ""}${mio === s ? " is-mine" : ""}">${signo === s ? s : ""}</span>`).join("")}
+          </a>`;
+        }).join("")}
+      </div>`).join("");
+  }
+
   function viewMatches() {
     const t = D.clasificacion;
     const goals = D.partidos.reduce((n, p) => n + p.goleadores.length, 0);
@@ -498,6 +642,12 @@
             <p><b>Clasificación en camino.</b><br>En cuanto la ${esc(C.liga)} publique la tabla, aparece aquí.</p>
           </div>`}
       </div>
+    </section>
+    <section class="wrap sec">
+      ${sectionHead("Temporada " + C.temporada, "La quiniela del Fimosis")}
+      <p class="quini__legend"><span class="is-win">Victoria</span><span class="is-draw">Empate</span><span class="is-loss">Derrota</span><span class="is-mine">Tu pronóstico</span></p>
+      <p class="quini__help">Los partidos jugados ya tienen su resultado. En los que faltan, marca <b>1</b> (gana el de casa), <b>X</b> (empate) o <b>2</b> (gana el de fuera). Se guarda en tu móvil.</p>
+      ${quiniela()}
     </section>`;
   }
 
@@ -938,12 +1088,13 @@
       tv: [viewTV, "tv"],
       club: [viewClub, "club"],
       tienda: [viewShop, "tienda"],
-      vitrina: [viewVitrina, "vitrina"]
+      vitrina: [viewVitrina, "vitrina"],
+      porra: [viewPorra, "porra"]
     };
     const [fn, nav] = views[r] || [viewNotFound, ""];
     main.innerHTML = fn();
     document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("is-on", a.dataset.nav === nav));
-    const titles = { inicio: "", plantilla: "Plantilla · ", partidos: "Partidos · ", tv: "Fimo TV · ", club: "El club · ", tienda: "Tienda · ", vitrina: "Vitrina · " };
+    const titles = { inicio: "", plantilla: "Plantilla · ", partidos: "Partidos · ", tv: "Fimo TV · ", club: "El club · ", tienda: "Tienda · ", vitrina: "Vitrina · ", porra: "Porra · " };
     document.title = (titles[nav] ?? "") + "Atlético Fimosis";
     window.scrollTo(0, keepScroll ? y : 0);
     startCountdown();
@@ -1164,6 +1315,53 @@
       setTimeout(() => { if (modal.hidden && join.hidden) openJoin(); }, (S.retrasoSegundos ?? 3) * 1000);
     }
   }
+
+  /* ---------- Porra: entrar, guardar y salir ---------- */
+  main.addEventListener("submit", async e => {
+    const f = e.target;
+    if (f.id === "porra-login") {
+      e.preventDefault();
+      const err = $("#porra-err"), btn = f.querySelector("button");
+      const codigo = f.codigo.value.replace(/\D/g, "");
+      if (codigo.length !== 4) { err.textContent = "El código tiene 4 cifras."; return; }
+      if (!PZ.endpoint) { err.textContent = "La porra estará disponible muy pronto."; return; }
+      btn.disabled = true; btn.textContent = "Comprobando…"; err.textContent = "";
+      try {
+        const r = await porraApi({ accion: "login", codigo });
+        if (!r.ok) throw new Error(r.error === "no-socio" ? "Ese código no es correcto. Revisa el correo del club." : "No se ha podido entrar. Inténtalo de nuevo.");
+        localStorage.setItem(K_PORRA, JSON.stringify({ codigo, nombre: r.nombre }));
+        porraState.apuestas = null; porraState.ranking = null;
+        render(true);
+      } catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = "Desbloquear"; }
+      return;
+    }
+    if (f.dataset.porra) {
+      e.preventDefault();
+      const p = match(f.dataset.porra), ses = porraSesion(), msg = f.querySelector(".pcard-porra__msg"), btn = f.querySelector("button");
+      const a = f.izq.value.replace(/\D/g, ""), b = f.der.value.replace(/\D/g, "");
+      if (a === "" || b === "") { msg.textContent = "Pon los goles de los dos equipos."; return; }
+      const gf = +(p.local ? a : b), gr = +(p.local ? b : a);
+      btn.disabled = true; btn.textContent = "Guardando…";
+      try {
+        const r = await porraApi({ accion: "porra", codigo: ses.codigo, partido: p.id, gf, gr });
+        if (!r.ok) throw new Error(r.error === "cerrada" ? "La porra de este partido ya está cerrada." : "No se ha podido guardar. Inténtalo de nuevo.");
+        porraState.apuestas = { ...(porraState.apuestas || {}), [p.id]: { gf, gr } };
+        render(true);
+      } catch (x) { msg.textContent = x.message; btn.disabled = false; btn.textContent = "Guardar mi resultado"; }
+    }
+  });
+  main.addEventListener("click", e => {
+    const q = e.target.closest("[data-quini]");
+    if (!q) return;
+    const picks = quiniPicks(), id = q.dataset.quini, s = q.dataset.signo;
+    if (picks[id] === s) delete picks[id]; else picks[id] = s;
+    localStorage.setItem(K_QUINI, JSON.stringify(picks));
+    render(true);
+  });
+  main.addEventListener("click", e => {
+    if (!e.target.closest("[data-porra-salir]")) return;
+    localStorage.removeItem(K_PORRA); porraState.apuestas = null; porraState.ranking = null; render(true);
+  });
 
   window.addEventListener("hashchange", route);
   route();
