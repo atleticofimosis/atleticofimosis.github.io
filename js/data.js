@@ -193,6 +193,15 @@ window.FIMO = {
     { id: "clip18", titulo: "Salida de balón de cara", tipo: "jugada",  jugadores: [],           partido: null },
     { id: "clip19", titulo: "Salida fallida y parada de Pedro", tipo: "parada", jugadores: ["pedro"], partido: null },
     { id: "clip20", titulo: "Salida fallida",         tipo: "desastre", jugadores: [],           partido: null },
-    { id: "clip21", titulo: "Jugada de José Cano",    tipo: "jugada",   jugadores: ["jose"],     partido: null }
+    { id: "clip21", titulo: "Jugada de José Cano",    tipo: "jugada",   jugadores: ["jose"],     partido: null },
+    { id: "clip22", titulo: "Gol de Lucho a Cisneros (1)", tipo: "gol", jugadores: ["lucho"], partido: "j6-cisneros" },
+    { id: "clip23", titulo: "Gol de Lucho a Cisneros (2)", tipo: "gol", jugadores: ["lucho"], partido: "j6-cisneros" },
+    { id: "clip24", titulo: "Gol de Lucho a Cisneros (3)", tipo: "gol", jugadores: ["lucho"], partido: "j6-cisneros" },
+    { id: "clip25", titulo: "Gol de Lucho a Cisneros (4)", tipo: "gol", jugadores: ["lucho"], partido: "j6-cisneros" },
+    { id: "clip26", titulo: "Gol de Brayan a Cisneros", tipo: "gol", jugadores: ["brayan"], partido: "j6-cisneros" },
+    { id: "clip27", titulo: "Gol de Brayan a Cisneros (2)", tipo: "gol", jugadores: ["brayan"], partido: "j6-cisneros" },
+    { id: "clip28", titulo: "Gol de Lino a Cisneros", tipo: "gol", jugadores: ["lino"], partido: "j6-cisneros" },
+    { id: "clip29", titulo: "Gol de Pedro a Cisneros", tipo: "gol", jugadores: ["pedro"], partido: "j6-cisneros" },
+    { id: "clip30", titulo: "Agresión a Paco", tipo: "polemica", jugadores: ["paco"], partido: "j6-cisneros" }
   ]
 };
