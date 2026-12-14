@@ -536,7 +536,7 @@
     const rk = porraState.ranking;
     return head + `
     <section class="wrap sec sec--tight">
-      <div class="porra__me"><span>Hola, <b>${esc(ses.nombre)}</b> · Porra desbloqueada</span><button type="button" class="link-btn" data-porra-salir>Salir</button></div>
+      <div class="porra__me"><span>Hola, <b>${esc(ses.nombre)}</b> · Porra desbloqueada</span><small class="porra__saved">✓ Código guardado en este móvil</small></div>
       <h2 class="group-title">Próximo partido</h2>
       ${porraState.cargando && !porraState.apuestas ? `<p class="note">Cargando tu porra…</p>` : proximos.length ? `<div class="porra__list">${proximos.map(tarjeta).join("")}</div>` : `<p class="note">No hay ningún partido abierto ahora mismo. La porra se abre en cuanto el próximo partido tiene fecha y hora.</p>`}
       ${reglas}
@@ -557,7 +557,8 @@
     porraState.cargando = true;
     try {
       const r = await porraApi({ accion: "datos", codigo: ses.codigo });
-      if (!r.ok) { localStorage.removeItem(K_PORRA); porraState.apuestas = null; }
+      // Solo se olvida el código si el club lo da de baja; un fallo de conexión no te saca
+      if (!r.ok) { if (r.error === "no-socio") localStorage.removeItem(K_PORRA); porraState.apuestas = porraState.apuestas || {}; }
       else {
         porraState.apuestas = {};
         (r.mias || []).forEach(a => porraState.apuestas[a.partido] = { gf: +a.gf, gr: +a.gr });
@@ -1330,6 +1331,8 @@
         const r = await porraApi({ accion: "login", codigo });
         if (!r.ok) throw new Error(r.error === "no-socio" ? "Ese código no es correcto. Revisa el correo del club." : "No se ha podido entrar. Inténtalo de nuevo.");
         localStorage.setItem(K_PORRA, JSON.stringify({ codigo, nombre: r.nombre }));
+        // Pide al navegador que no borre lo guardado (no hace falta volver a meter el código)
+        try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (x) {}
         porraState.apuestas = null; porraState.ranking = null;
         render(true);
       } catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = "Desbloquear"; }
